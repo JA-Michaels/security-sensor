@@ -19,9 +19,17 @@ std::chrono::duration<double> Servo::calculateMoveTime(int target) {
 void Servo::move(int target) {
     std::chrono::duration<double> move_time = calculateMoveTime(target);
 
-    std::cout << "Servo moving\n"; // TODO: Replace
+    // Since the stopping is done via a thread, it's necessary to make this section of code atomic
+    move_mutex_.lock();
 
-    CallbackTimer timer(move_time, [](){std::cout << "Servo stopped\n";}); // TODO: Replace
+    std::cout << "Servo rotation initial:\t" << rotation_ << "\n"; // TODO: Replace
+
+    // Once the move duration is complete, stop the movement
+    CallbackTimer timer(move_time, [this, target](){
+        rotation_ = target;
+        std::cout << "Servo rotation final:\t" << rotation_ << "\n"; // TODO: Replace
+        move_mutex_.unlock();
+    });
 }
 
 /**

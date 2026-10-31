@@ -8,6 +8,8 @@ int main(int, char**) {
     UltrasonicSensor us;
 
     servo.move(60);
+    servo.move(30);
+    servo.move(120);
     std::cout << us.getDistance() << '\n';
 
     return 0;
