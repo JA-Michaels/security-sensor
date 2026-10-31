@@ -6,11 +6,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(security-sensor main.cpp
-    src/components/Component.h
-    src/components/Servo.h
     src/components/Servo.cpp
-    src/components/UltrasonicSensor.h
     src/components/UltrasonicSensor.cpp
-    src/timing/CallbackTimer.h
     src/timing/CallbackTimer.cpp)
+
+target_include_directories(security-sensor PRIVATE
+    src/timing
+    src/components)
 

@@ -2,5 +2,5 @@
 
 class Component {
     public:
-        virtual bool test();
+        virtual bool test() = 0;
 };

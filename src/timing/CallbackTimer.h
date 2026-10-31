@@ -13,6 +13,5 @@ class CallbackTimer {
         std::chrono::duration<double> duration_;
         std::jthread thread_;
 
-
         void run();
 };

@@ -1,13 +1,19 @@
 #pragma once
 
+#include <chrono>
+
 #include "Component.h"
 
 class Servo : Component {
     public:
-        void move(unsigned int target);
+        void move(int target);
+
+        bool test() override;
+
+        Servo() = default;
     private:
-        unsigned int rotation_ = 0;
-        unsigned int target_ = 0;
+        const double MOVE_SPEED_ = 1.6; // Degrees per millisecond
+        int rotation_ = 0;
         
-        float calculateMoveTime();
+        std::chrono::duration<double> calculateMoveTime(int target);
 };
