@@ -4,5 +4,9 @@
 
 class UltrasonicSensor : Component {
     public:
+        UltrasonicSensor() = default;
+
         unsigned int getDistance();
+
+        bool test() override;
 };
