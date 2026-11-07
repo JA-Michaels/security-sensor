@@ -8,7 +8,7 @@ RUN dpkg --add-architecture armhf \
       crossbuild-essential-armhf \
       libgpiod-dev:armhf \
       crossbuild-essential-armhf gdb-multiarch \
-      git \
+      ca-certificates git \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /work
