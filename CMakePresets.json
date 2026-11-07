@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "rpi4",
+      "displayName": "RPi 4 (armhf)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-rpi",
+      "toolchainFile": "${sourceDir}/rpi4-toolchain.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "rpi4", "configurePreset": "rpi4" }
+  ]
+}

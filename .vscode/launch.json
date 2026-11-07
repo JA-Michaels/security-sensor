@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug on Pi",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/build-rpi/security-sensor",
+      "cwd": "${workspaceFolder}",
+      "MIMode": "gdb",
+      "miDebuggerPath": "/usr/bin/gdb-multiarch",
+      "miDebuggerServerAddress": "${env:RPI_HOST}:1234",
+      "preLaunchTask": "start gdbserver on Pi",
+      "setupCommands": [
+        { "text": "-enable-pretty-printing", "ignoreFailures": true }
+      ]
+    }
+  ]
+}

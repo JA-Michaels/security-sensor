@@ -69,3 +69,6 @@ Testing/
 
 # DrawIO cache
 Documentation/.$*
+
+# Exclude environment files
+*.env

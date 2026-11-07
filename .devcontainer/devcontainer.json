@@ -1,0 +1,27 @@
+{
+  "name": "RPi4 cross (armhf)",
+  "build": { "dockerfile": "../Containerfile", "context": ".." },
+  "runArgs": [
+    "--security-opt=label=disable",
+    "--env-file=${localWorkspaceFolder}/.devcontainer/rpi.env"
+  ],
+  "remoteUser": "root",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cmake-tools",
+        "ms-vscode.cpptools",
+        "ms-vscode.cpptools-extension-pack"
+      ],
+      "settings": {
+        "cmake.useCMakePresets": "always"
+      }
+    }
+  },
+  "mounts": [
+    "source=${localEnv:SSH_AUTH_SOCK},target=/ssh-agent,type=bind"
+  ],
+  "containerEnv": {
+    "SSH_AUTH_SOCK": "/ssh-agent"
+  }
+}
