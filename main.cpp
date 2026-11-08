@@ -1,29 +1,26 @@
-#include <gpiod.hpp>
-
-#include <chrono>
-#include <filesystem>
-#include <iostream>
 #include <thread>
+#include <chrono>
+
+#include "src/components/Servo.h"
+
+using namespace std::chrono_literals;
 
 int main() {
-    const std::filesystem::path chip_path("/dev/gpiochip0");
-    const gpiod::line::offset line_offset = 17;   // BCM GPIO 17
+    Servo s1(17);
+    Servo s2(27);
 
-    auto request = gpiod::chip(chip_path)
-        .prepare_request()
-        .set_consumer("gpio_demo")
-        .add_line_settings(
-            line_offset,
-            gpiod::line_settings()
-                .set_direction(gpiod::line::direction::OUTPUT)
-                .set_output_value(gpiod::line::value::INACTIVE))
-        .do_request();
+    s1.calibrate();
+    s2.calibrate();
 
-    for (int i = 0; i < 10; ++i) {
-        request.set_value(line_offset,
-            (i % 2) ? gpiod::line::value::ACTIVE
-                    : gpiod::line::value::INACTIVE);
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    for (int i = 0; i <= 180; i += 20) {
+        s1.move(i);
+        s2.move(i);
+        std::this_thread::sleep_for(1s);
     }
-    std::cout << "done\n";
+
+    for (int i = 180; i >= 0; i -= 20) {
+        s1.move(i);
+        s2.move(i);
+        std::this_thread::sleep_for(1s);
+    }
 }
