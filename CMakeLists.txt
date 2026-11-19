@@ -8,14 +8,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GPIOD REQUIRED IMPORTED_TARGET libgpiodcxx)
 
-add_executable(security-sensor main.cpp
+add_executable(security-sensor
+    main.cpp
     src/components/Servo.cpp
     src/components/UltrasonicSensor.cpp
-    src/timing/CallbackTimer.cpp)
+    src/timing/CallbackTimer.cpp
+    src/uart/UART.cpp)
 
 target_include_directories(security-sensor PRIVATE
     src/timing
-    src/components)
+    src/components
+    src/uart)
 
 target_link_libraries(security-sensor PRIVATE PkgConfig::GPIOD)
 

@@ -10,9 +10,17 @@
     {
       "label": "start gdbserver on Pi",
       "type": "shell",
-      "command": "ssh -o StrictHostKeyChecking=accept-new -f ${env:RPI_USER}@${env:RPI_HOST} 'pkill gdbserver; gdbserver :1234 ./security-sensor > /tmp/gdbserver.log 2>&1 &'",
+      "command": "ssh -tt -o StrictHostKeyChecking=accept-new ${env:RPI_USER}@${env:RPI_HOST} 'pkill gdbserver; gdbserver :1234 ./security-sensor'",
       "dependsOn": "deploy to Pi",
-      "problemMatcher": []
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".",
+          "endsPattern": "Listening on port"
+        }
+      }
     }
   ]
 }

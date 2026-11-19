@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include "Component.h"
 
 /**
@@ -7,9 +8,13 @@
  */
 class UltrasonicSensor : Component {
     public:
-        UltrasonicSensor() = default;
+        UltrasonicSensor();
+        ~UltrasonicSensor();
 
-        unsigned int getDistance();
+        std::uint16_t getDistance();
 
         bool test() override;
+    
+    private:
+        int port;
 };
