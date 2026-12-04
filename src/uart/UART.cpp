@@ -53,18 +53,6 @@ void readResult(int fd, std::array<uint8_t, 2>& buffer, std::chrono::millisecond
     auto start = Clock::now();
     auto deadline = start + timeout;
 
-    std::cerr
-        << "Timeout (ms): "
-        << std::chrono::duration<double, std::milli>(timeout).count()
-        << '\n';
-
-    std::cerr
-        << "Remaining (ms): "
-        << std::chrono::duration<double, std::milli>(
-            deadline - Clock::now()
-        ).count()
-        << '\n';
-
     while (received < buffer.size()) {
         auto now = Clock::now();
 

@@ -24,7 +24,7 @@ std::uint16_t UltrasonicSensor::getDistance() {
     if (write(port, &command, 1) != 1)
         throw std::system_error(errno, std::generic_category(), "Unable to write to ultrasonic sensor");
 
-    readResult(port, response, 350ms);
+    readResult(port, response, 400ms);
 
     return (static_cast<uint16_t>(response[0]) << 8) | response[1];
 }
