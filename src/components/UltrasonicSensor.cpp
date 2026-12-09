@@ -26,7 +26,13 @@ std::uint16_t UltrasonicSensor::getDistance() {
 
     readResult(port, response, 400ms);
 
-    return (static_cast<uint16_t>(response[0]) << 8) | response[1];
+    int result = (static_cast<uint16_t>(response[0]) << 8) | response[1];
+
+    // Results outside of the valid sensor range are rounded
+    if (result > 4500) result = 4500;
+    if (result < 20) result = 20;
+
+    return result;
 }
 
 bool UltrasonicSensor::test() {

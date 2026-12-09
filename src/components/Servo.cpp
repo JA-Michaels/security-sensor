@@ -2,7 +2,6 @@
 #include <iostream>
 
 #include "Servo.h"
-#include "CallbackTimer.h"
 
 using namespace std::chrono_literals;
 
@@ -14,30 +13,24 @@ std::chrono::duration<double> Servo::calculateMoveTime(int target) {
 
     std::chrono::duration<double, std::milli> duration(time);
 
-    return duration;
+    return duration + 50ms;
 }
 
 /**
  * Moves the servo to the target rotation
  */
 void Servo::move(int target) {
-    std::chrono::duration<double> move_time = 1000ms;
+    moving_mutex_.lock();
+
+    std::chrono::duration<double> move_time = calculateMoveTime(target);
     double pulse = -10 * target + 2250;
     std::chrono::duration<double, std::micro> pulse_width(pulse);
 
     control_servo(pulse_width, move_time, target);
-
-    // Run a thread to move the servo to the target rotation
-    // std::thread(
-    //     [this, pulse_width, move_time, target]() {
-    //         control_servo(pulse_width, 1000ms, target);
-    //     }
-    // ).detach();
+    moving_mutex_.unlock();
 }
 
 void Servo::control_servo(std::chrono::duration<double>  pulse_width, std::chrono::duration<double> move_time, int target) {
-    std::unique_lock lock(moving_mutex_);
-
     // Establish contact with the GPIO chip and request control of the specified pin
     gpiod::chip chip("/dev/gpiochip0");
 
@@ -63,10 +56,6 @@ void Servo::control_servo(std::chrono::duration<double>  pulse_width, std::chron
     }
 
     rotation_ = target;
-}
-
-void Servo::await_movement() {
-    std::shared_lock lock(moving_mutex_);
 }
 
 void Servo::calibrate() {

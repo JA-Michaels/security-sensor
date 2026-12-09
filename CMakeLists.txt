@@ -22,14 +22,17 @@ add_executable(security-sensor
     main.cpp
     src/components/Servo.cpp
     src/components/UltrasonicSensor.cpp
-    src/timing/CallbackTimer.cpp
-    src/uart/UART.cpp)
+    src/view/MeasurementGrid.cpp
+    src/uart/UART.cpp
+    src/model/Grid.cpp
+    src/controller/Controller.cpp)
 
 target_include_directories(security-sensor PRIVATE
-    src/timing
     src/components
+    src/model
+    src/view
     src/uart
-    src/ui)
+    src/controller)
 
 target_link_libraries(security-sensor PRIVATE
     PkgConfig::GPIOD

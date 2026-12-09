@@ -21,8 +21,6 @@ class Servo : Component {
 
         void calibrate();
 
-        void await_movement();
-
         Servo(gpiod::line::offset pin) : pin_(pin) {};
     private:
         const double MOVE_SPEED_ = 0.5; // Degrees per millisecond

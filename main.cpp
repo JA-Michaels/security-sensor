@@ -1,33 +1,13 @@
 #include <chrono>
+#include <thread>
 #include <ftxui/ftxui.hpp>
 #include "ftxui/component/component.hpp"
 
-#include "Servo.h"
-#include "UltrasonicSensor.h"
+#include "Controller.h"
 #include "MeasurementGrid.h"
+#include "Grid.h"
 
 using namespace std::chrono_literals;
-
-void scan_loop(std::shared_ptr<ColorGridWidget> grid) {
-    Servo s_pitch(17);
-    Servo s_yaw(27);
-
-    UltrasonicSensor us;
-
-    s_yaw.calibrate();
-    s_pitch.calibrate();
-
-    int yaw, pitch;
-
-    for (pitch = 0; pitch < 9; pitch++) {
-        for (yaw = 0; yaw < 9; yaw++) {
-            s_yaw.move(yaw * 20);
-            grid->SetDistance(8 - yaw, pitch, us.getDistance());
-        }
-
-        s_pitch.move(pitch * 20);
-    }
-}
 
 
 int main() {
@@ -37,8 +17,12 @@ int main() {
     int mouse_y = 0;
 
     int sel_dist = 0;
+    
+    std::optional<std::chrono::_V2::system_clock::time_point> last_anomaly;
 
-    auto grid_widget = ColorGrid(9, 9);
+    Controller controller;
+
+    auto grid_widget = MeasurementGrid(controller.curr_grid);
 
     auto grid_base = Container::Horizontal({
         grid_widget
@@ -54,32 +38,46 @@ int main() {
     });
 
     // Renders the grid portion
-    auto grid = Renderer(grid_with_mouse, [&]{
-        sel_dist = grid_widget->GetDistance(mouse_y, mouse_x);
+    auto grid_component = Renderer(grid_with_mouse, [&]{
+        sel_dist = controller.curr_grid.GetDistance(Point{mouse_x, mouse_y});
+
+        std::string now_time = "No Anomalies";
+        if (last_anomaly.has_value()) {
+            auto time = std::chrono::system_clock::to_time_t(last_anomaly.value());
+            now_time = std::string(std::ctime(&time));
+        }
+
         return ftxui::vbox({
-            grid_with_mouse->Render() | ftxui::border,
-            ftxui::text("Distance: " + std::to_string(sel_dist))
-        }) | ftxui::flex;
+            grid_with_mouse->Render(),
+            ftxui::text("Distance: " + (sel_dist >= 0 ? std::to_string(sel_dist) : "")),
+            
+            ftxui::text("Latest Anomaly: " + now_time)
+        }) | ftxui::border;
     });
 
     auto screen = App::FitComponent();
 
-    std::thread s_thread(scan_loop, grid_widget);
-
-    ftxui::Loop loop(&screen, grid);
+    ftxui::Loop loop(&screen, grid_component);
 
     const auto frame_duration = 5ms;
 
     while (!loop.HasQuitted()) {
         auto start = std::chrono::steady_clock::now();
 
-        // 1. Force FTXUI to mark the screen dirty for redraw
+        // Run the next step from the servo
+        controller.Step();
+
+        if (controller.anomoly) {
+            last_anomaly = std::chrono::system_clock::now();
+        }
+
+        // Force FTXUI to mark the screen dirty for redraw
         screen.RequestAnimationFrame();
 
-        // 2. Process pending events and render one frame
+        // Process pending events and render one frame
         loop.RunOnce();
 
-        // 3. Sleep for the remainder of the frame budget
+        // Sleep for the remainder of the frame budget
         auto elapsed = std::chrono::steady_clock::now() - start;
         if (elapsed < frame_duration) {
             std::this_thread::sleep_for(frame_duration - elapsed);
